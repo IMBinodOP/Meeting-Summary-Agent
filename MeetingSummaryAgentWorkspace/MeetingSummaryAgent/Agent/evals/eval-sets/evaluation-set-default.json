@@ -1,0 +1,42 @@
+{
+  "fileName": "evaluation-set-default.json",
+  "id": "c6726d97-2c3e-4080-85f4-436b61dc47db",
+  "name": "Default Evaluation Set",
+  "batchSize": 10,
+  "evaluatorRefs": [
+    "e211d380-ee9d-49a5-a192-80af60c38211"
+  ],
+  "evaluations": [
+    {
+      "id": "eddac464-480e-4dfc-b40d-8f6b272adc80",
+      "name": "Debug Run 12/15/2026, 12:54:12 PM",
+      "inputs": {
+        "transcript": "Asha: Hello everyone. Ravi: Thanks. We need to review the Q4 launch readiness. The engineering team completed 85% of testing, but performance testing is still open. Maya: Marketing is ready to launch the campaign on January 12, 2027, provided the product release is stable. Ravi: We decided to move the product release to January 15, 2027, and align the campaign after release validation. Asha: Ravi will complete performance testing by January 8 and share the results with the team. Ravi: The main risk is that unresolved performance defects could delay the release. Maya: Agreed, and the campaign budget remains approved."
+      },
+      "expectedOutput": {
+        "ExecutiveSummary": "No business request or meeting transcript was provided.",
+        "SpeakerDiscussions": [],
+        "Decisions": [],
+        "ActionItems": [],
+        "Risks": [
+          "Insufficient input to identify a task, discussion, decision, or action item."
+        ]
+      },
+      "expectedAgentBehavior": "",
+      "simulationInstructions": "",
+      "simulateInput": false,
+      "inputGenerationInstructions": "",
+      "simulateTools": false,
+      "evalSetId": "c6726d97-2c3e-4080-85f4-436b61dc47db",
+      "createdAt": "2026-12-15T07:24:12.241Z",
+      "updatedAt": "2026-12-15T07:24:12.241Z",
+      "source": "firstSuccessfulRun"
+    }
+  ],
+  "modelSettings": [],
+  "createdAt": "2026-12-15T07:09:19.903Z",
+  "updatedAt": "2026-12-15T07:24:12.241Z",
+  "agentMemoryEnabled": false,
+  "agentMemorySettings": [],
+  "lineByLineEvaluation": false
+}

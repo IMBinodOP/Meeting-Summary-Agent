@@ -1,0 +1,107 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:word="http://schemas.uipath.com/workflow/activities/word" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.IO</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Meeting Summary Workflow" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Default="C:\MeetingTranscripts\" Name="TranscriptFolderPath" />
+      <Variable x:TypeArguments="x:String" Name="LatestTranscriptFile" />
+      <Variable x:TypeArguments="x:String" Name="TranscriptText" />
+      <Variable x:TypeArguments="x:String" Name="AgentResponse" />
+      <Variable x:TypeArguments="x:String" Name="EmailBody" />
+      <Variable x:TypeArguments="s:DateTime" Name="LatestFileDate" />
+      <Variable x:TypeArguments="x:String" Name="OutputFolderPath" />
+      <Variable x:TypeArguments="x:String" Name="OutputFilePath" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:LogMessage DisplayName="Log Workflow Started" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Workflow Started&quot;]" />
+    <TryCatch DisplayName="Process Meeting Transcript" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Transcript Processing" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Discover And Load Latest Transcript" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="DiscoverTranscript.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="in_TranscriptFolderPath">[TranscriptFolderPath]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_LatestTranscriptFile">[LatestTranscriptFile]</OutArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_TranscriptText">[TranscriptText]</OutArgument>
+              <OutArgument x:TypeArguments="s:DateTime" x:Key="out_LatestFileDate">[LatestFileDate]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:LogMessage DisplayName="Log Transcript Loaded" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[$&quot;Transcript Loaded | File: {Path.GetFileName(LatestTranscriptFile)} | Characters: {TranscriptText.Length} | Last Modified: {LatestFileDate:O}&quot;]" />
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Run Meeting Summary Agent" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" UnSafe="False" WorkflowFileName="RunSummaryAgent.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="in_TranscriptText">[TranscriptText]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_AgentResponse">[AgentResponse]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Generate HTML Meeting Summary" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="GenerateSummary.xaml">
+            <ui:InvokeWorkflowFile.Arguments>
+              <InArgument x:TypeArguments="x:String" x:Key="in_AgentResponse">[AgentResponse]</InArgument>
+              <OutArgument x:TypeArguments="x:String" x:Key="out_EmailBody">[EmailBody]</OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+          </ui:InvokeWorkflowFile>
+          <Assign DisplayName="Build Output Folder Path" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[OutputFolderPath]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[Path.Combine(TranscriptFolderPath, "Output")]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create Word Output Folder" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[OutputFolderPath]" />
+          <Assign DisplayName="Build Word Output File Path" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[OutputFilePath]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[Path.Combine(OutputFolderPath, "MeetingSummary_" &amp; DateTime.Now.ToString("yyyyMMdd_HHmmss") &amp; ".docx")]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <word:DocumentCreateNew DisplayName="Create Word Meeting Summary" FilePath="[OutputFilePath]" ConflictResolution="Replace" Document="{x:Null}" PathResource="{x:Null}" sap2010:WorkflowViewState.IdRef="DocumentCreateNew_1" />
+          <word:DocumentAppendText DisplayName="Write Meeting Summary To Word" FilePath="[OutputFilePath]" PathResource="{x:Null}" Text="[EmailBody]" NewLine="False" sap2010:WorkflowViewState.IdRef="DocumentAppendText_1" />
+          <ui:LogMessage DisplayName="Log Summary Saved" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[$&quot;Meeting Summary Generated Successfully | Word Saved: {OutputFilePath}&quot;]" />
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_1">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Workflow Error Handler" sap2010:WorkflowViewState.IdRef="Sequence_3">
+              <ui:LogMessage DisplayName="Log Workflow Error" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Error" Message="[exception.ToString()]" />
+              <ui:MessageBox ChosenButton="{x:Null}" AutoCloseAfter="00:00:00" Caption="Meeting Summary Error" DisplayName="Display Workflow Error" sap2010:WorkflowViewState.IdRef="MessageBox_2" Text="[&quot;Meeting summary processing could not be completed. Review the workflow log for details.&quot;]" />
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <ui:LogMessage DisplayName="Log Workflow Completed" sap2010:WorkflowViewState.IdRef="LogMessage_5" Message="[&quot;Workflow Completed&quot;]" />
+  </Sequence>
+</Activity>

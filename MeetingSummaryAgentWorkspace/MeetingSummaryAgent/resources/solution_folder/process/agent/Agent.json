@@ -1,0 +1,48 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Agent",
+    "kind": "process",
+    "type": "agent",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "a2665ec5-c84e-45f0-9cc6-ff1771636fcb",
+    "isOverridable": true,
+    "dependencies": [
+      {
+        "name": "Agent",
+        "kind": "package"
+      }
+    ],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "entryPointUniqueId": "c6a8a296-8dfb-413b-a4a5-a2c4cdd520eb",
+      "type": "Agent",
+      "name": "Agent",
+      "package": {
+        "key": "2b42bf87-4d60-4620-b6f4-6d2818028701"
+      },
+      "packageName": "MeetingSummaryAgent.agent.Agent",
+      "entryPointName": "/content/agent.json",
+      "hiddenForAttendedUser": false,
+      "alwaysRunning": false,
+      "autoStartProcess": false,
+      "targetFrameworkValue": "Portable",
+      "agentMemory": false,
+      "isConversational": false,
+      "retentionAction": "Delete",
+      "retentionPeriod": 30,
+      "staleRetentionAction": "Delete",
+      "staleRetentionPeriod": 180,
+      "entryPoints": "{\n  \"$schema\": \"https://cloud.uipath.com/draft/2024-12/entry-point\",\n  \"$id\": \"entry-points.json\",\n  \"entryPoints\": [\n    {\n      \"filePath\": \"/content/agent.json\",\n      \"uniqueId\": \"c6a8a296-8dfb-413b-a4a5-a2c4cdd520eb\",\n      \"type\": \"agent\",\n      \"input\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"TranscriptText\"\n        ],\n        \"properties\": {\n          \"TranscriptText\": {\n            \"type\": \"string\",\n            \"description\": \"The meeting transcript to analyze. Preserve speaker labels and timestamps when available.\"\n          }\n        }\n      },\n      \"output\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"ExecutiveSummary\",\n          \"SpeakerDiscussions\",\n          \"Decisions\",\n          \"ActionItems\",\n          \"Risks\"\n        ],\n        \"properties\": {\n          \"AgentResponse\": {\n            \"type\": \"string\",\n            \"description\": \"The complete meeting summary response serialized as JSON text for downstream workflows.\"\n          },\n          \"ExecutiveSummary\": {\n            \"type\": \"string\",\n            \"description\": \"A concise summary of the meeting's business topics, outcomes, and overall direction.\"\n          },\n          \"SpeakerDiscussions\": {\n            \"type\": \"array\",\n            \"description\": \"Business discussion points grouped by speaker.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"Speaker\",\n                \"Points\"\n              ],\n              \"properties\": {\n                \"Speaker\": {\n                  \"type\": \"string\",\n                  \"description\": \"The speaker name or transcript label.\"\n                },\n                \"Points\": {\n                  \"type\": \"array\",\n                  \"description\": \"Distinct business discussion points made by the speaker.\",\n                  \"items\": {\n                    \"type\": \"string\"\n                  }\n                }\n              }\n            }\n          },\n          \"Decisions\": {\n            \"type\": \"array\",\n            \"description\": \"Business decisions explicitly made or clearly confirmed during the meeting.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          },\n          \"ActionItems\": {\n            \"type\": \"array\",\n            \"description\": \"Tasks explicitly assigned or clearly implied by the discussion.\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\n                \"Owner\",\n                \"Task\",\n                \"DueDate\"\n              ],\n              \"properties\": {\n                \"Owner\": {\n                  \"type\": \"string\",\n                  \"description\": \"The assigned owner, or an empty string if not stated.\"\n                },\n                \"Task\": {\n                  \"type\": \"string\",\n                  \"description\": \"The assigned business task.\"\n                },\n                \"DueDate\": {\n                  \"type\": \"string\",\n                  \"description\": \"The stated due date or deadline, or an empty string if not stated.\"\n                }\n              }\n            }\n          },\n          \"Risks\": {\n            \"type\": \"array\",\n            \"description\": \"Business risks, blockers, dependencies, or uncertainties identified in the transcript.\",\n            \"items\": {\n              \"type\": \"string\"\n            }\n          }\n        }\n      }\n    }\n  ]\n}\n",
+      "tags": []
+    },
+    "locks": [],
+    "key": "86164958-8f0b-45b8-a199-ba06f1f02430",
+    "files": []
+  }
+}

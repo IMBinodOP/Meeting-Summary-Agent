@@ -1,0 +1,185 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uasj="clr-namespace:UiPath.Activities.System.Jobs;assembly=UiPath.System.Activities">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.IO</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <!-- Production transcript processing workflow. No test transcript is embedded. -->
+  <Sequence DisplayName="Meeting Summary Workflow" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="TranscriptFolderPath" Default="C:\MeetingTranscripts\" />
+      <Variable x:TypeArguments="x:String" Name="LatestTranscriptFile" />
+      <Variable x:TypeArguments="x:String" Name="TranscriptText" />
+      <Variable x:TypeArguments="x:String" Name="AgentResponse" />
+      <Variable x:TypeArguments="x:String" Name="EmailBody" />
+      <Variable x:TypeArguments="x:String" Name="ExecutiveSummary" />
+      <Variable x:TypeArguments="jn:JObject" Name="SummaryJson" />
+      <Variable x:TypeArguments="s:String[]" Name="TranscriptFiles" />
+      <Variable x:TypeArguments="s:DateTime" Name="LatestFileDate" />
+      <Variable x:TypeArguments="x:Boolean" Name="FolderExists" />
+      <Variable x:TypeArguments="x:Boolean" Name="TranscriptIsValid" />
+      <Variable x:TypeArguments="x:Boolean" Name="AgentResponseIsValid" />
+      <Variable x:TypeArguments="x:String" Name="OutputFolderPath" />
+      <Variable x:TypeArguments="x:String" Name="OutputFilePath" />
+      <Variable x:TypeArguments="x:Boolean" Name="OutputFolderExists" />
+      <Variable x:TypeArguments="x:String" Name="DecisionsHtml" />
+      <Variable x:TypeArguments="x:String" Name="ActionItemsHtml" />
+      <Variable x:TypeArguments="x:String" Name="RisksHtml" />
+    </Sequence.Variables>
+    <ui:LogMessage DisplayName="Log Workflow Started" Level="Info" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;Workflow Started&quot;]" />
+    <Assign DisplayName="Build Output Folder Path" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[OutputFolderPath]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(TranscriptFolderPath, &quot;Output&quot;)]</InArgument></Assign.Value>
+    </Assign>
+    <TryCatch DisplayName="Validate Transcript Folder" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Folder Validation">
+          <ui:PathExists DisplayName="Check Transcript Folder Exists" Path="[TranscriptFolderPath]" PathType="Folder" Exists="[FolderExists]" sap2010:WorkflowViewState.IdRef="PathExists_1" />
+          <If DisplayName="Handle Missing Transcript Folder" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Condition><InArgument x:TypeArguments="x:Boolean">[Not FolderExists]</InArgument></If.Condition>
+            <If.Then><Sequence DisplayName="Missing Folder Response">
+              <ui:LogMessage DisplayName="Log Missing Transcript Folder" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_2" Message="[$&quot;Transcript folder does not exist: {TranscriptFolderPath}&quot;]" />
+              <ui:MessageBox DisplayName="Display Missing Folder Message" Caption="Meeting Summary" Text="[$&quot;Transcript folder does not exist: {TranscriptFolderPath}&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_1" />
+            </Sequence></If.Then>
+          </If>
+          <If DisplayName="Continue Only With Valid Folder" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Condition><InArgument x:TypeArguments="x:Boolean">[FolderExists]</InArgument></If.Condition>
+            <If.Then><Sequence DisplayName="Discover Latest Transcript">
+              <ui:LogMessage DisplayName="Log Folder Validated" sap2010:WorkflowViewState.IdRef="LogMessage_3" Message="[$&quot;Folder Validated: {TranscriptFolderPath}&quot;]" />
+              <Assign DisplayName="Find Text Transcript Files" sap2010:WorkflowViewState.IdRef="Assign_2">
+                <Assign.To><OutArgument x:TypeArguments="s:String[]">[TranscriptFiles]</OutArgument></Assign.To>
+                <Assign.Value><InArgument x:TypeArguments="s:String[]">[Directory.GetFiles(TranscriptFolderPath, &quot;*.txt&quot;)]</InArgument></Assign.Value>
+              </Assign>
+              <If DisplayName="Handle No Transcript Files" sap2010:WorkflowViewState.IdRef="If_3">
+                <If.Condition><InArgument x:TypeArguments="x:Boolean">[TranscriptFiles Is Nothing OrElse TranscriptFiles.Length = 0]</InArgument></If.Condition>
+                <If.Then><Sequence DisplayName="No Files Response">
+                  <ui:LogMessage DisplayName="Log No Transcript Files" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_4" Message="[&quot;No transcript files found.&quot;]" />
+                  <ui:MessageBox DisplayName="Display No Files Message" Caption="Meeting Summary" Text="[&quot;No transcript files found.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_2" />
+                </Sequence></If.Then>
+              </If>
+              <If DisplayName="Continue Only With Transcript Files" sap2010:WorkflowViewState.IdRef="If_4">
+                <If.Condition><InArgument x:TypeArguments="x:Boolean">[Not (TranscriptFiles Is Nothing OrElse TranscriptFiles.Length = 0)]</InArgument></If.Condition>
+                <If.Then><Sequence DisplayName="Select Latest Transcript">
+                  <Assign DisplayName="Select Most Recent Transcript" sap2010:WorkflowViewState.IdRef="Assign_3">
+                    <Assign.To><OutArgument x:TypeArguments="x:String">[LatestTranscriptFile]</OutArgument></Assign.To>
+                    <Assign.Value><InArgument x:TypeArguments="x:String">[TranscriptFiles.OrderByDescending(Function(filePath) File.GetLastWriteTime(filePath)).First()]</InArgument></Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Read Latest File Timestamp" sap2010:WorkflowViewState.IdRef="Assign_4">
+                    <Assign.To><OutArgument x:TypeArguments="s:DateTime">[LatestFileDate]</OutArgument></Assign.To>
+                    <Assign.Value><InArgument x:TypeArguments="s:DateTime">[File.GetLastWriteTime(LatestTranscriptFile)]</InArgument></Assign.Value>
+                  </Assign>
+                  <ui:LogMessage DisplayName="Log Transcript Discovered" sap2010:WorkflowViewState.IdRef="LogMessage_5" Message="[$&quot;Transcript Discovered | Folder: {TranscriptFolderPath} | File: {Path.GetFileName(LatestTranscriptFile)} | Last Modified: {LatestFileDate:O}&quot;]" />
+                  <TryCatch DisplayName="Read And Validate Transcript" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+                    <TryCatch.Try><Sequence DisplayName="File Reading">
+                      <ui:ReadTextFile DisplayName="Read Latest Transcript" FileName="[LatestTranscriptFile]" Content="[TranscriptText]" sap2010:WorkflowViewState.IdRef="ReadTextFile_1" />
+                      <Assign DisplayName="Validate Transcript Content" sap2010:WorkflowViewState.IdRef="Assign_5">
+                        <Assign.To><OutArgument x:TypeArguments="x:Boolean">[TranscriptIsValid]</OutArgument></Assign.To>
+                        <Assign.Value><InArgument x:TypeArguments="x:Boolean">[Not String.IsNullOrWhiteSpace(TranscriptText) AndAlso TranscriptText.Length &gt; 0]</InArgument></Assign.Value>
+                      </Assign>
+                      <If DisplayName="Reject Empty Transcript" sap2010:WorkflowViewState.IdRef="If_5">
+                        <If.Condition><InArgument x:TypeArguments="x:Boolean">[Not TranscriptIsValid]</InArgument></If.Condition>
+                        <If.Then><Sequence DisplayName="Empty Transcript Response">
+                          <ui:LogMessage DisplayName="Log Empty Transcript" Level="Warn" sap2010:WorkflowViewState.IdRef="LogMessage_6" Message="[$&quot;Transcript file is empty: {LatestTranscriptFile}&quot;]" />
+                          <ui:MessageBox DisplayName="Display Empty Transcript Message" Caption="Meeting Summary" Text="[&quot;The latest transcript file is empty.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_3" />
+                        </Sequence></If.Then>
+                      </If>
+                      <If DisplayName="Continue With Valid Transcript" sap2010:WorkflowViewState.IdRef="If_6">
+                        <If.Condition><InArgument x:TypeArguments="x:Boolean">[TranscriptIsValid]</InArgument></If.Condition>
+                        <If.Then><Sequence DisplayName="Run Agent And Generate Summary">
+                          <ui:LogMessage DisplayName="Log Transcript Loaded" sap2010:WorkflowViewState.IdRef="LogMessage_7" Message="[$&quot;Transcript Loaded Successfully | Character Count: {TranscriptText.Length} | File: {Path.GetFileName(LatestTranscriptFile)}&quot;]" />
+                          <TryCatch DisplayName="Run Meeting Summary Agent" sap2010:WorkflowViewState.IdRef="TryCatch_3">
+                            <TryCatch.Try><Sequence DisplayName="Agent Execution">
+                              <ui:LogMessage DisplayName="Log Agent Started" sap2010:WorkflowViewState.IdRef="LogMessage_8" Message="[&quot;Sending transcript to Meeting Summary Agent&quot;]" />
+                              <uasj:RunJob DisplayName="Invoke Meeting Summary Agent" ProcessName="[&quot;Agent&quot;]" FolderPath="[&quot;Shared/MeetingSummaryAgent&quot;]" ExecutionMode="Busy" TimeoutMS="[600000]" FailWhenFaulted="True" sap2010:WorkflowViewState.IdRef="RunJob_1">
+                                <uasj:RunJob.Arguments>
+                                  <scg:Dictionary x:TypeArguments="x:String, Argument">
+                                    <InArgument x:TypeArguments="x:String" x:Key="TranscriptText">[TranscriptText]</InArgument>
+                                    <OutArgument x:TypeArguments="x:String" x:Key="AgentResponse">[AgentResponse]</OutArgument>
+                                  </scg:Dictionary>
+                                </uasj:RunJob.Arguments>
+                              </uasj:RunJob>
+                              <Assign DisplayName="Validate Agent Response" sap2010:WorkflowViewState.IdRef="Assign_6">
+                                <Assign.To><OutArgument x:TypeArguments="x:Boolean">[AgentResponseIsValid]</OutArgument></Assign.To>
+                                <Assign.Value><InArgument x:TypeArguments="x:Boolean">[Not String.IsNullOrWhiteSpace(AgentResponse)]</InArgument></Assign.Value>
+                              </Assign>
+                              <If DisplayName="Reject Empty Agent Response" sap2010:WorkflowViewState.IdRef="If_7">
+                                <If.Condition><InArgument x:TypeArguments="x:Boolean">[Not AgentResponseIsValid]</InArgument></If.Condition>
+                                <If.Then><Sequence DisplayName="Empty Agent Response Response">
+                                  <ui:LogMessage DisplayName="Log Empty Agent Response" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_9" Message="[&quot;Meeting Summary Agent returned an empty response.&quot;]" />
+                                  <ui:MessageBox DisplayName="Display Empty Agent Response" Caption="Meeting Summary" Text="[&quot;The Meeting Summary Agent returned an empty response.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_4" />
+                                </Sequence></If.Then>
+                              </If>
+                              <If DisplayName="Continue With Agent Response" sap2010:WorkflowViewState.IdRef="If_8">
+                                <If.Condition><InArgument x:TypeArguments="x:Boolean">[AgentResponseIsValid]</InArgument></If.Condition>
+                                <If.Then><Sequence DisplayName="Parse And Render Summary">
+                                  <ui:LogMessage DisplayName="Log Agent Completed" sap2010:WorkflowViewState.IdRef="LogMessage_10" Message="[&quot;Agent response received successfully&quot;]" />
+                                  <TryCatch DisplayName="Parse Agent Response JSON" sap2010:WorkflowViewState.IdRef="TryCatch_4">
+                                    <TryCatch.Try><Sequence DisplayName="JSON Parsing">
+                                      <Assign DisplayName="Deserialize Agent Response" sap2010:WorkflowViewState.IdRef="Assign_7">
+                                        <Assign.To><OutArgument x:TypeArguments="jn:JObject">[SummaryJson]</OutArgument></Assign.To>
+                                        <Assign.Value><InArgument x:TypeArguments="jn:JObject">[JObject.Parse(AgentResponse)]</InArgument></Assign.Value>
+                                      </Assign>
+                                      <Assign DisplayName="Extract Executive Summary" sap2010:WorkflowViewState.IdRef="Assign_8"><Assign.To><OutArgument x:TypeArguments="x:String">[ExecutiveSummary]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[If(SummaryJson(&quot;ExecutiveSummary&quot;) Is Nothing, &quot;&quot;, SummaryJson(&quot;ExecutiveSummary&quot;).ToString())]</InArgument></Assign.Value></Assign>
+                                      <Assign DisplayName="Format Decisions" sap2010:WorkflowViewState.IdRef="Assign_9"><Assign.To><OutArgument x:TypeArguments="x:String">[DecisionsHtml]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[If(SummaryJson(&quot;Decisions&quot;) Is Nothing, &quot;&lt;p&gt;None recorded.&lt;/p&gt;&quot;, &quot;&lt;ul&gt;&lt;li&gt;&quot; &amp; String.Join(&quot;&lt;/li&gt;&lt;li&gt;&quot;, SummaryJson(&quot;Decisions&quot;).Select(Function(item) item.ToString().Replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).Replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).Replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;))) &amp; &quot;&lt;/li&gt;&lt;/ul&gt;&quot;)]</InArgument></Assign.Value></Assign>
+                                      <Assign DisplayName="Format Action Items" sap2010:WorkflowViewState.IdRef="Assign_10"><Assign.To><OutArgument x:TypeArguments="x:String">[ActionItemsHtml]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[If(SummaryJson(&quot;ActionItems&quot;) Is Nothing, &quot;&lt;p&gt;None recorded.&lt;/p&gt;&quot;, &quot;&lt;ul&gt;&lt;li&gt;&quot; &amp; String.Join(&quot;&lt;/li&gt;&lt;li&gt;&quot;, SummaryJson(&quot;ActionItems&quot;).Select(Function(item) item.ToString().Replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).Replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).Replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;))) &amp; &quot;&lt;/li&gt;&lt;/ul&gt;&quot;)]</InArgument></Assign.Value></Assign>
+                                      <Assign DisplayName="Format Risks" sap2010:WorkflowViewState.IdRef="Assign_11"><Assign.To><OutArgument x:TypeArguments="x:String">[RisksHtml]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[If(SummaryJson(&quot;Risks&quot;) Is Nothing, &quot;&lt;p&gt;None recorded.&lt;/p&gt;&quot;, &quot;&lt;ul&gt;&lt;li&gt;&quot; &amp; String.Join(&quot;&lt;/li&gt;&lt;li&gt;&quot;, SummaryJson(&quot;Risks&quot;).Select(Function(item) item.ToString().Replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).Replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).Replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;))) &amp; &quot;&lt;/li&gt;&lt;/ul&gt;&quot;)]</InArgument></Assign.Value></Assign>
+                                      <ui:LogMessage DisplayName="Log JSON Parsed" sap2010:WorkflowViewState.IdRef="LogMessage_11" Message="[$&quot;JSON Parsed | Executive Summary: {ExecutiveSummary} | Decisions: {DecisionsHtml} | Action Items: {ActionItemsHtml} | Risks: {RisksHtml}&quot;]" />
+                                      <TryCatch DisplayName="Generate And Save HTML Summary" sap2010:WorkflowViewState.IdRef="TryCatch_5">
+                                        <TryCatch.Try><Sequence DisplayName="HTML Generation And Saving">
+                                          <Assign DisplayName="Compose Professional HTML Summary" sap2010:WorkflowViewState.IdRef="Assign_12"><Assign.To><OutArgument x:TypeArguments="x:String">[EmailBody]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[&quot;&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8' /&gt;&lt;title&gt;Meeting Summary&lt;/title&gt;&lt;style&gt;body{font-family:Segoe UI,Arial,sans-serif;margin:40px;color:#222}h2{color:#1f4e79;border-bottom:2px solid #1f4e79;padding-bottom:8px}h3{color:#2f75b5;margin-top:24px}pre{background:#f4f6f8;padding:16px;white-space:pre-wrap;border:1px solid #d9e2f3}li{margin:6px 0}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;Meeting Summary&lt;/h2&gt;&lt;h3&gt;Executive Summary&lt;/h3&gt;&lt;p&gt;&quot; &amp; ExecutiveSummary.Replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).Replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).Replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;) &amp; &quot;&lt;/p&gt;&lt;h3&gt;Key Decisions&lt;/h3&gt;&quot; &amp; DecisionsHtml &amp; &quot;&lt;h3&gt;Action Items&lt;/h3&gt;&quot; &amp; ActionItemsHtml &amp; &quot;&lt;h3&gt;Risks and Open Questions&lt;/h3&gt;&quot; &amp; RisksHtml &amp; &quot;&lt;h3&gt;Detailed AI Analysis&lt;/h3&gt;&lt;pre&gt;&quot; &amp; AgentResponse.Replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;).Replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;).Replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;) &amp; &quot;&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;&quot;]</InArgument></Assign.Value></Assign>
+                                          <ui:PathExists DisplayName="Check Output Folder Exists" Path="[OutputFolderPath]" PathType="Folder" Exists="[OutputFolderExists]" sap2010:WorkflowViewState.IdRef="PathExists_2" />
+                                          <If DisplayName="Create Output Folder When Missing" sap2010:WorkflowViewState.IdRef="If_9"><If.Condition><InArgument x:TypeArguments="x:Boolean">[Not OutputFolderExists]</InArgument></If.Condition><If.Then><Sequence DisplayName="Create Output Folder"><ui:CreateDirectory DisplayName="Create HTML Output Folder" Path="[OutputFolderPath]" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" /></Sequence></If.Then></If>
+                                          <Assign DisplayName="Build HTML Output File Path" sap2010:WorkflowViewState.IdRef="Assign_13"><Assign.To><OutArgument x:TypeArguments="x:String">[OutputFilePath]</OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String">[Path.Combine(OutputFolderPath, &quot;MeetingSummary_&quot; &amp; DateTime.Now.ToString(&quot;yyyyMMdd_HHmmss&quot;) &amp; &quot;.html&quot;)]</InArgument></Assign.Value></Assign>
+                                          <ui:WriteTextFile DisplayName="Save HTML Meeting Summary" FileName="[OutputFilePath]" Text="[EmailBody]" sap2010:WorkflowViewState.IdRef="WriteTextFile_1" />
+                                          <ui:LogMessage DisplayName="Log Summary Generated" sap2010:WorkflowViewState.IdRef="LogMessage_12" Message="[&quot;Meeting Summary Generated Successfully&quot;]" />
+                                          <ui:LogMessage DisplayName="Log HTML Saved" sap2010:WorkflowViewState.IdRef="LogMessage_13" Message="[$&quot;HTML Saved: {OutputFilePath}&quot;]" />
+                                          <ui:MessageBox DisplayName="Display Generated HTML Summary" Caption="Meeting Summary" Text="[EmailBody]" sap2010:WorkflowViewState.IdRef="MessageBox_5" />
+                                          <!-- Future: Outlook Email Distribution -->
+                                          <!-- Future: SharePoint Storage -->
+                                          <!-- Future: Audit Trail Storage -->
+                                        </Sequence></TryCatch.Try>
+                                        <TryCatch.Catches><Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_1"><ActivityAction x:TypeArguments="s:Exception"><ActivityAction.Argument><DelegateInArgument x:TypeArguments="s:Exception" Name="exception" /></ActivityAction.Argument><Sequence DisplayName="HTML Generation Error Handler"><ui:LogMessage DisplayName="Log HTML Generation Error" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_14" Message="[exception.ToString()]" /><ui:MessageBox DisplayName="Display HTML Generation Error" Caption="Meeting Summary Error" Text="[&quot;Unable to generate or save the HTML meeting summary.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_6" /></Sequence></ActivityAction></Catch></TryCatch.Catches>
+                                      </TryCatch>
+                                    </Sequence></TryCatch.Try>
+                                    <TryCatch.Catches><Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_2"><ActivityAction x:TypeArguments="s:Exception"><ActivityAction.Argument><DelegateInArgument x:TypeArguments="s:Exception" Name="exception" /></ActivityAction.Argument><Sequence DisplayName="JSON Parsing Error Handler"><ui:LogMessage DisplayName="Log JSON Parsing Error" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_15" Message="[exception.ToString()]" /><ui:MessageBox DisplayName="Display JSON Parsing Error" Caption="Meeting Summary Error" Text="[&quot;The Meeting Summary Agent response could not be parsed.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_7" /></Sequence></ActivityAction></Catch></TryCatch.Catches>
+                                  </TryCatch>
+                                </Sequence></If.Then>
+                              </If>
+                            </Sequence></TryCatch.Try>
+                            <TryCatch.Catches><Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_3"><ActivityAction x:TypeArguments="s:Exception"><ActivityAction.Argument><DelegateInArgument x:TypeArguments="s:Exception" Name="exception" /></ActivityAction.Argument><Sequence DisplayName="Agent Execution Error Handler"><ui:LogMessage DisplayName="Log Agent Execution Error" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_16" Message="[exception.ToString()]" /><ui:MessageBox DisplayName="Display Agent Execution Error" Caption="Meeting Summary Error" Text="[&quot;The Meeting Summary Agent could not be executed.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_8" /></Sequence></ActivityAction></Catch></TryCatch.Catches>
+                          </TryCatch>
+                        </Sequence></If.Then>
+                      </If>
+                    </Sequence></TryCatch.Try>
+                    <TryCatch.Catches><Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_4"><ActivityAction x:TypeArguments="s:Exception"><ActivityAction.Argument><DelegateInArgument x:TypeArguments="s:Exception" Name="exception" /></ActivityAction.Argument><Sequence DisplayName="File Reading Error Handler"><ui:LogMessage DisplayName="Log File Reading Error" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_17" Message="[exception.ToString()]" /><ui:MessageBox DisplayName="Display File Reading Error" Caption="Meeting Summary Error" Text="[&quot;The latest transcript file could not be read.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_9" /></Sequence></ActivityAction></Catch></TryCatch.Catches>
+                  </TryCatch>
+                </Sequence></If.Then>
+              </If>
+            </Sequence></If.Then>
+          </If>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches><Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch_5"><ActivityAction x:TypeArguments="s:Exception"><ActivityAction.Argument><DelegateInArgument x:TypeArguments="s:Exception" Name="exception" /></ActivityAction.Argument><Sequence DisplayName="Folder Validation Error Handler"><ui:LogMessage DisplayName="Log Folder Validation Error" Level="Error" sap2010:WorkflowViewState.IdRef="LogMessage_18" Message="[exception.ToString()]" /><ui:MessageBox DisplayName="Display Folder Validation Error" Caption="Meeting Summary Error" Text="[&quot;The transcript folder could not be validated.&quot;]" sap2010:WorkflowViewState.IdRef="MessageBox_10" /></Sequence></ActivityAction></Catch></TryCatch.Catches>
+    </TryCatch>
+    <!-- Future integration placeholders: Microsoft Teams Transcript Retrieval; Microsoft Graph Integration; Meeting Metadata Retrieval; Participant Discovery; Planner Task Creation. -->
+    <ui:LogMessage DisplayName="Log Workflow Completed" sap2010:WorkflowViewState.IdRef="LogMessage_19" Message="[&quot;Workflow Completed&quot;]" />
+  </Sequence>
+</Activity>

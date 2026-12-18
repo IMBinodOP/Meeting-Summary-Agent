@@ -1,0 +1,100 @@
+<Activity mc:Ignorable="sap2010" x:Class="DiscoverTranscript" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_TranscriptFolderPath" Type="InArgument(x:String)" />
+    <x:Property Name="out_LatestTranscriptFile" Type="OutArgument(x:String)" />
+    <x:Property Name="out_TranscriptText" Type="OutArgument(x:String)" />
+    <x:Property Name="out_LatestFileDate" Type="OutArgument(s:DateTime)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.IO</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Runtime.InteropServices</AssemblyReference>
+      <AssemblyReference>UiPath.Platform</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Discover Latest Transcript" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="s:String[]" Name="transcriptFiles" />
+      <Variable x:TypeArguments="x:Boolean" Name="folderExists" />
+      <Variable x:TypeArguments="s:DateTime" Name="latestFileDate" />
+    </Sequence.Variables>
+    <ui:PathExists Resource="{x:Null}" DisplayName="Validate Transcript Folder" Exists="[folderExists]" sap2010:WorkflowViewState.IdRef="PathExists_1" Path="[in_TranscriptFolderPath]" PathType="Folder" />
+    <If Condition="[Not folderExists]" DisplayName="Require Transcript Folder" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Missing Folder">
+          <Throw DisplayName="Raise Missing Transcript Folder" Exception="[New UiPath.Core.BusinessRuleException($&quot;Transcript folder does not exist: {in_TranscriptFolderPath}&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_1" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Find Transcript Files" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:String[]">[transcriptFiles]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:String[]">[Directory.GetFiles(in_TranscriptFolderPath, "*.txt")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <If Condition="[transcriptFiles Is Nothing OrElse transcriptFiles.Length = 0]" DisplayName="Require Transcript Files" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="No Files">
+          <Throw DisplayName="Raise No Transcript Files" Exception="[New UiPath.Core.BusinessRuleException(&quot;No transcript files found.&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_2" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Select Latest Transcript File" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_LatestTranscriptFile]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[transcriptFiles.OrderByDescending(Function(filePath) File.GetLastWriteTime(filePath)).First()]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Capture Latest File Date" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:DateTime">[latestFileDate]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:DateTime">[File.GetLastWriteTime(out_LatestTranscriptFile)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Return Latest File Date" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="s:DateTime">[out_LatestFileDate]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="s:DateTime">[latestFileDate]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:ReadTextFile File="{x:Null}" Content="[out_TranscriptText]" DisplayName="Read Latest Transcript" FileName="[out_LatestTranscriptFile]" sap2010:WorkflowViewState.IdRef="ReadTextFile_1" />
+    <If Condition="[String.IsNullOrWhiteSpace(out_TranscriptText)]" DisplayName="Validate Transcript Content" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Empty Transcript">
+          <Throw DisplayName="Raise Empty Transcript" Exception="[New UiPath.Core.BusinessRuleException($&quot;Transcript file is empty: {out_LatestTranscriptFile}&quot;)]" sap2010:WorkflowViewState.IdRef="Throw_3" />
+        </Sequence>
+      </If.Then>
+    </If>
+  </Sequence>
+</Activity>

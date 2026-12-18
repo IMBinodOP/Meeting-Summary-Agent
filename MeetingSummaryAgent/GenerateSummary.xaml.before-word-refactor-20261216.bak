@@ -1,0 +1,98 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="GenerateSummary" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_AgentResponse" Type="InArgument(x:String)" />
+    <x:Property Name="out_EmailBody" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Generate HTML Meeting Summary" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="njl:JObject" Name="summaryJson" />
+      <Variable x:TypeArguments="x:String" Name="executiveSummary" />
+      <Variable x:TypeArguments="x:String" Name="decisionsHtml" />
+      <Variable x:TypeArguments="x:String" Name="actionItemsHtml" />
+      <Variable x:TypeArguments="x:String" Name="risksHtml" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <Assign DisplayName="Deserialize Agent Response" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JObject">[summaryJson]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JObject">[JObject.Parse(in_AgentResponse)]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Extract Executive Summary" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[executiveSummary]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(summaryJson("ExecutiveSummary") Is Nothing, "", summaryJson("ExecutiveSummary").ToString())]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Format Decisions" sap2010:WorkflowViewState.IdRef="Assign_3">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[decisionsHtml]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(summaryJson("Decisions") Is Nothing, "&lt;p&gt;None recorded.&lt;/p&gt;", "&lt;ul&gt;&lt;li&gt;" &amp; String.Join("&lt;/li&gt;&lt;li&gt;", summaryJson("Decisions").Select(Function(item) item.ToString())) &amp; "&lt;/li&gt;&lt;/ul&gt;")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Format Action Items" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[actionItemsHtml]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(summaryJson("ActionItems") Is Nothing, "&lt;p&gt;None recorded.&lt;/p&gt;", "&lt;ul&gt;&lt;li&gt;" &amp; String.Join("&lt;/li&gt;&lt;li&gt;", summaryJson("ActionItems").Select(Function(item) item.ToString())) &amp; "&lt;/li&gt;&lt;/ul&gt;")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Format Risks" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[risksHtml]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(summaryJson("Risks") Is Nothing, "&lt;p&gt;None recorded.&lt;/p&gt;", "&lt;ul&gt;&lt;li&gt;" &amp; String.Join("&lt;/li&gt;&lt;li&gt;", summaryJson("Risks").Select(Function(item) item.ToString())) &amp; "&lt;/li&gt;&lt;/ul&gt;")]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <Assign DisplayName="Compose HTML Summary" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_EmailBody]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">["&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8' /&gt;&lt;title&gt;Meeting Summary&lt;/title&gt;&lt;/head&gt;&lt;body&gt;&lt;h2&gt;Meeting Summary&lt;/h2&gt;&lt;h3&gt;Executive Summary&lt;/h3&gt;&lt;p&gt;" &amp; executiveSummary &amp; "&lt;/p&gt;&lt;h3&gt;Key Decisions&lt;/h3&gt;" &amp; decisionsHtml &amp; "&lt;h3&gt;Action Items&lt;/h3&gt;" &amp; actionItemsHtml &amp; "&lt;h3&gt;Risks and Open Questions&lt;/h3&gt;" &amp; risksHtml &amp; "&lt;/body&gt;&lt;/html&gt;"]</InArgument>
+      </Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Log JSON Parsed" sap2010:WorkflowViewState.IdRef="LogMessage_1" Message="[&quot;JSON Parsed and Summary Generated&quot;]" />
+  </Sequence>
+</Activity>

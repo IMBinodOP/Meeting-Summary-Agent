@@ -1,0 +1,6 @@
+{
+  "Name": "MeetingSummaryAgent",
+  "ProjectType": "Process",
+  "Description": "Providing a summary from the Transcript.",
+  "MainFile": "Main.xaml"
+}

@@ -1,0 +1,141 @@
+{
+  "version": "1.2.0",
+  "settings": {
+    "model": "gpt-5.6-terra",
+    "maxTokens": 128000,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "maxIterations": 25,
+    "mode": "standard"
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "TranscriptText"
+    ],
+    "properties": {
+      "TranscriptText": {
+        "type": "string",
+        "description": "The meeting transcript to analyze. Preserve speaker labels and timestamps when available."
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "ExecutiveSummary",
+      "SpeakerDiscussions",
+      "Decisions",
+      "ActionItems",
+      "Risks"
+    ],
+    "properties": {
+      "AgentResponse": {
+        "type": "string",
+        "description": "The complete meeting summary response serialized as JSON text for downstream workflows."
+      },
+      "ExecutiveSummary": {
+        "type": "string",
+        "description": "A concise summary of the meeting's business topics, outcomes, and overall direction."
+      },
+      "SpeakerDiscussions": {
+        "type": "array",
+        "description": "Business discussion points grouped by speaker.",
+        "items": {
+          "type": "object",
+          "required": [
+            "Speaker",
+            "Points"
+          ],
+          "properties": {
+            "Speaker": {
+              "type": "string",
+              "description": "The speaker name or transcript label."
+            },
+            "Points": {
+              "type": "array",
+              "description": "Distinct business discussion points made by the speaker.",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Decisions": {
+        "type": "array",
+        "description": "Business decisions explicitly made or clearly confirmed during the meeting.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ActionItems": {
+        "type": "array",
+        "description": "Tasks explicitly assigned or clearly implied by the discussion.",
+        "items": {
+          "type": "object",
+          "required": [
+            "Owner",
+            "Task",
+            "DueDate"
+          ],
+          "properties": {
+            "Owner": {
+              "type": "string",
+              "description": "The assigned owner, or an empty string if not stated."
+            },
+            "Task": {
+              "type": "string",
+              "description": "The assigned business task."
+            },
+            "DueDate": {
+              "type": "string",
+              "description": "The stated due date or deadline, or an empty string if not stated."
+            }
+          }
+        }
+      },
+      "Risks": {
+        "type": "array",
+        "description": "Business risks, blockers, dependencies, or uncertainties identified in the transcript.",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "targetRuntime": "pythonAgent",
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "projectId": "92146d34-539e-4dba-8c2b-f5c0cf3b1049",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a meeting summary agent. Analyze the supplied transcript and produce a complete, accurate meeting summary. Populate the structured output fields, and also serialize the complete summary as JSON text in AgentResponse. Do not invent facts; use an empty string when an owner or due date is not stated.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "You are a meeting summary agent. Analyze the supplied transcript and produce a complete, accurate meeting summary. Populate the structured output fields, and also serialize the complete summary as JSON text in AgentResponse. Do not invent facts; use an empty string when an owner or due date is not stated."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Meeting transcript:\n{{input.TranscriptText}}",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "Meeting transcript:\n"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.TranscriptText"
+        }
+      ]
+    }
+  ]
+}

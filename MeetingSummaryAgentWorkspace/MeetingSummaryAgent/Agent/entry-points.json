@@ -1,0 +1,107 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "/content/agent.json",
+      "uniqueId": "c6a8a296-8dfb-413b-a4a5-a2c4cdd520eb",
+      "type": "agent",
+      "input": {
+        "type": "object",
+        "required": [
+          "TranscriptText"
+        ],
+        "properties": {
+          "TranscriptText": {
+            "type": "string",
+            "description": "The meeting transcript to analyze. Preserve speaker labels and timestamps when available."
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "ExecutiveSummary",
+          "SpeakerDiscussions",
+          "Decisions",
+          "ActionItems",
+          "Risks"
+        ],
+        "properties": {
+          "AgentResponse": {
+            "type": "string",
+            "description": "The complete meeting summary response serialized as JSON text for downstream workflows."
+          },
+          "ExecutiveSummary": {
+            "type": "string",
+            "description": "A concise summary of the meeting's business topics, outcomes, and overall direction."
+          },
+          "SpeakerDiscussions": {
+            "type": "array",
+            "description": "Business discussion points grouped by speaker.",
+            "items": {
+              "type": "object",
+              "required": [
+                "Speaker",
+                "Points"
+              ],
+              "properties": {
+                "Speaker": {
+                  "type": "string",
+                  "description": "The speaker name or transcript label."
+                },
+                "Points": {
+                  "type": "array",
+                  "description": "Distinct business discussion points made by the speaker.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "Decisions": {
+            "type": "array",
+            "description": "Business decisions explicitly made or clearly confirmed during the meeting.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ActionItems": {
+            "type": "array",
+            "description": "Tasks explicitly assigned or clearly implied by the discussion.",
+            "items": {
+              "type": "object",
+              "required": [
+                "Owner",
+                "Task",
+                "DueDate"
+              ],
+              "properties": {
+                "Owner": {
+                  "type": "string",
+                  "description": "The assigned owner, or an empty string if not stated."
+                },
+                "Task": {
+                  "type": "string",
+                  "description": "The assigned business task."
+                },
+                "DueDate": {
+                  "type": "string",
+                  "description": "The stated due date or deadline, or an empty string if not stated."
+                }
+              }
+            }
+          },
+          "Risks": {
+            "type": "array",
+            "description": "Business risks, blockers, dependencies, or uncertainties identified in the transcript.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
